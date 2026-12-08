@@ -1,0 +1,380 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HUBI - Blue Edition</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#061329;color:white;
+ font-family:Arial,sans-serif;
+ min-height:100vh;
+ background-image:radial-gradient(circle at top right,#174b91,transparent 40%);
+}
+.hidden{display:none!important}
+button,input{font:inherit}
+button{cursor:pointer}
+.card{
+ background:linear-gradient(145deg,#15345f,#091a35);
+ border:1px solid #285e9b;border-radius:22px;
+ padding:22px;box-shadow:0 8px 0 #020b1c,0 15px 30px #0006;
+}
+#login{width:min(410px,92%);margin:8vh auto}
+.logo{
+ text-align:center;font-size:44px;font-weight:1000;
+ letter-spacing:5px;color:#fff;
+ text-shadow:0 0 20px #35d8ff,0 5px 0 #0750b9;
+}
+.subtitle{text-align:center;color:#a9d9ff;margin:8px 0 25px}
+label{display:block;margin:17px 0 8px;color:#bfe3ff;font-size:13px}
+input{
+ width:100%;padding:14px;border-radius:12px;
+ background:#07172e;color:white;border:1px solid #3974b8;
+ outline:none;
+}
+input:focus{border-color:#35d8ff;box-shadow:0 0 10px #35d8ff55}
+.btn{
+ background:linear-gradient(#49dfff,#0873ed 60%,#0649ae);
+ color:white;border:0;border-radius:12px;padding:14px;
+ font-weight:bold;box-shadow:0 5px 0 #032c70;
+}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #032c70}
+.full{width:100%;margin-top:18px}
+.remember{display:flex;align-items:center;gap:8px;font-size:13px}
+.remember input{width:auto}
+#error{color:#ff9c9c;font-size:13px;margin-top:12px}
+#app{width:min(850px,96%);margin:20px auto}
+header{
+ display:flex;justify-content:space-between;align-items:center;
+ padding:15px 18px;background:#0d2850;
+ border:1px solid #3974b8;border-radius:17px;
+ box-shadow:0 5px 0 #020b1c;
+}
+.brand{font-size:27px;font-weight:1000;letter-spacing:3px}
+.muted{color:#9fc8ef;font-size:12px}
+.headerbtn{
+ background:#173c6c;color:white;padding:10px 13px;
+ border:1px solid #4384c0;border-radius:10px;
+}
+.page{margin-top:20px}
+h2{margin-top:0}
+.searchbox{position:relative;margin:18px 0}
+.searchbox input{padding-left:42px}
+.searchicon{position:absolute;left:14px;top:14px}
+.empty{
+ text-align:center;padding:65px 15px;color:#a8c7e9;
+}
+.empty .symbol{font-size:55px;color:#40cfff;margin-bottom:15px}
+.empty strong{display:block;color:white;font-size:17px;margin-bottom:8px}
+.result{
+ display:flex;align-items:center;gap:13px;
+ padding:15px;margin:12px 0;border-radius:15px;
+ background:#102c51;border:1px solid #2e6298;
+}
+.avatar{
+ width:46px;height:46px;border-radius:14px;
+ display:grid;place-items:center;
+ background:linear-gradient(145deg,#48e2ff,#1264f5);
+ font-weight:bold;font-size:20px;
+}
+.resultinfo{flex:1;min-width:0}
+.resultinfo b{display:block;margin-bottom:5px}
+.result button{padding:10px 13px}
+.chathead{display:flex;align-items:center;gap:12px;margin:18px 0}
+.messages{
+ height:52vh;min-height:280px;overflow-y:auto;
+ background:#06152b;border:1px solid #285d9a;
+ border-radius:16px;padding:15px;
+}
+.bubble{
+ width:fit-content;max-width:82%;padding:12px 15px;
+ margin:10px 0;border-radius:15px;background:#19385e;
+ overflow-wrap:anywhere;
+}
+.bubble.mine{margin-left:auto;background:linear-gradient(130deg,#0875ed,#1246ae)}
+.bubble small{display:block;font-size:10px;opacity:.7;margin-top:6px}
+.sendrow{display:flex;gap:10px;margin-top:13px}
+.sendrow input{flex:1;min-width:0}
+.sendrow button{min-width:75px}
+.tabs{display:flex;gap:10px;flex-wrap:wrap}
+@media(max-width:450px){
+ .card{padding:17px}
+ .result button{padding:9px}
+}
+</style>
+</head>
+<body>
+
+<section id="login" class="card">
+ <div class="logo">HUBI</div>
+ <div class="subtitle">PRIVATE MESSENGER</div>
+ <label>Nama pengguna</label>
+ <input id="username" placeholder="Nama bebas">
+ <label>Kode akses</label>
+ <input id="access" type="password" placeholder="Masukkan kode akses">
+ <label class="remember">
+  <input type="checkbox" id="remember"> Simpan akunmu?
+ </label>
+ <button class="btn full" onclick="login()">MASUK HUBI →</button>
+ <div id="error"></div>
+</section>
+
+<section id="app" class="hidden">
+ <header>
+  <div>
+   <div class="brand">HUBI</div>
+   <div class="muted">BLUE EDITION</div>
+  </div>
+  <button class="headerbtn" onclick="logout()">Keluar</button>
+ </header>
+
+ <section id="inbox" class="card page">
+  <h2>Pesan</h2>
+  <div class="searchbox">
+   <span class="searchicon">⌕</span>
+   <input placeholder="Cari akun..." oninput="searchAccount(this.value)">
+  </div>
+  <div id="searchResults"></div>
+  <div id="empty" class="empty">
+   <div class="symbol">✉</div>
+   <strong>Belum ada pesan</strong>
+   Cari akun dan mulai obrolan baru.
+  </div>
+  <h3 id="chatHeading" class="hidden">Obrolan</h3>
+  <div id="chatList"></div>
+ </section>
+
+ <section id="room" class="card page hidden">
+  <button class="headerbtn" onclick="backInbox()">← Kembali</button>
+  <div class="chathead">
+   <div class="avatar" id="roomAvatar">?</div>
+   <div><b id="roomName"></b><div class="muted">Chat pribadi</div></div>
+  </div>
+  <div class="messages" id="messages"></div>
+  <div class="sendrow">
+   <input id="messageInput" placeholder="Tulis pesan...">
+   <button class="btn" onclick="sendMessage()">Kirim</button>
+  </div>
+ </section>
+</section>
+
+<script>
+// KODE AKSES TETAP
+const ACCESS={
+ Kakak:"Kakakku",
+ Ibu:"anakku",
+ Teman:"temanku",
+ Wafa:"wafapintar"
+};
+
+// Data akun demo. Username dapat diganti dan bebas.
+let accounts=JSON.parse(localStorage.getItem("hubi_accounts")||"null") || [
+ {role:"Wafa",username:"Wafa"},
+ {role:"Kakak",username:"Kakak"},
+ {role:"Ibu",username:"Ibu"},
+ {role:"Teman",username:"Teman"}
+];
+
+let me=null;
+let active=null;
+let chats=JSON.parse(localStorage.getItem("hubi_chats")||"{}");
+
+const $=id=>document.getElementById(id);
+
+function save(){
+ localStorage.setItem("hubi_chats",JSON.stringify(chats));
+ localStorage.setItem("hubi_accounts",JSON.stringify(accounts));
+}
+
+function login(){
+ const name=$("username").value.trim();
+ const code=$("access").value;
+ const role=Object.keys(ACCESS).find(r=>ACCESS[r]===code);
+
+ if(!name||!role){
+  $("error").textContent="Username wajib diisi dan kode akses harus benar.";
+  return;
+ }
+
+ // Username bebas, tetapi kode menentukan akun.
+ let account=accounts.find(a=>a.role===role);
+ if(account) account.username=name;
+ else accounts.push({role,username:name});
+ me={role,username:name};
+ save();
+
+ if($("remember").checked){
+  localStorage.setItem("hubi_saved_name",name);
+  localStorage.setItem("hubi_saved_role",role);
+ }else{
+  localStorage.removeItem("hubi_saved_name");
+  localStorage.removeItem("hubi_saved_role");
+ }
+
+ $("login").classList.add("hidden");
+ $("app").classList.remove("hidden");
+ showInbox();
+}
+
+function showInbox(){
+ $("room").classList.add("hidden");
+ $("inbox").classList.remove("hidden");
+ $("searchResults").innerHTML="";
+ $("chatHeading").classList.toggle("hidden",Object.keys(chats).filter(k=>k.includes("|"+me.role+"|")).length===0);
+ renderChats();
+}
+
+function keyFor(a,b){return [a,b].sort().join("|")}
+
+function searchAccount(value){
+ const area=$("searchResults");
+ area.innerHTML="";
+ const q=value.trim().toLowerCase();
+
+ if(!q)return;
+
+ const found=accounts.filter(a=>
+  a.role!==me.role && a.username.toLowerCase().includes(q)
+ );
+
+ if(!found.length){
+  area.textContent="Akun tidak ditemukan.";
+  return;
+ }
+
+ found.forEach(account=>{
+  const row=document.createElement("div");
+  row.className="result";
+  const avatar=document.createElement("div");
+  avatar.className="avatar";
+  avatar.textContent=account.username[0].toUpperCase();
+
+  const info=document.createElement("div");
+  info.className="resultinfo";
+  const title=document.createElement("b");
+  title.textContent=account.username;
+  const sub=document.createElement("span");
+  sub.className="muted";
+  sub.textContent="Akun HUBI";
+  info.append(title,sub);
+
+  const button=document.createElement("button");
+  button.className="btn";
+  button.textContent="Mulai chat";
+  button.onclick=()=>startChat(account.role);
+
+  row.append(avatar,info,button);
+  area.append(row);
+ });
+}
+
+function startChat(role){
+ active=role;
+ const key=keyFor(me.role,role);
+ if(!chats[key])chats[key]=[];
+ save();
+ openRoom();
+}
+
+function renderChats(){
+ const list=$("chatList");
+ list.innerHTML="";
+ let count=0;
+
+ Object.keys(chats).forEach(key=>{
+  const parts=key.split("|");
+  if(!parts.includes(me.role))return;
+  const other=parts.find(p=>p!==me.role);
+  if(!other)return;
+  count++;
+
+  const account=accounts.find(a=>a.role===other);
+  const row=document.createElement("div");
+  row.className="result";
+  const avatar=document.createElement("div");
+  avatar.className="avatar";
+  avatar.textContent=(account?.username||other)[0].toUpperCase();
+
+  const info=document.createElement("div");
+  info.className="resultinfo";
+  const name=document.createElement("b");
+  name.textContent=account?.username||other;
+  const sub=document.createElement("span");
+  sub.className="muted";
+  sub.textContent="Buka percakapan";
+  info.append(name,sub);
+  row.append(avatar,info);
+  row.onclick=()=>{active=other;openRoom()};
+  list.append(row);
+ });
+ $("empty").classList.toggle("hidden",count>0);
+ $("chatHeading").classList.toggle("hidden",count===0);
+}
+
+function openRoom(){
+ $("inbox").classList.add("hidden");
+ $("room").classList.remove("hidden");
+ const account=accounts.find(a=>a.role===active);
+ $("roomName").textContent=account?.username||active;
+ $("roomAvatar").textContent=(account?.username||active)[0].toUpperCase();
+ renderMessages();
+}
+
+function renderMessages(){
+ const key=keyFor(me.role,active);
+ const list=$("messages");
+ list.innerHTML="";
+ (chats[key]||[]).forEach(m=>{
+  const bubble=document.createElement("div");
+  bubble.className="bubble "+(m.role===me.role?"mine":"");
+  const body=document.createElement("div");
+  body.textContent=m.text;
+  const small=document.createElement("small");
+  small.textContent=m.sender+" • "+m.time;
+  bubble.append(body,small);
+  list.append(bubble);
+ });
+ list.scrollTop=list.scrollHeight;
+}
+
+function sendMessage(){
+ const value=$("messageInput").value.trim();
+ if(!value)return;
+ const key=keyFor(me.role,active);
+ chats[key].push({
+  role:me.role,sender:me.username,text:value,
+  time:new Date().toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"})
+ });
+ $("messageInput").value="";
+ save();
+ renderMessages();
+}
+
+$("messageInput").addEventListener("keydown",e=>{
+ if(e.key==="Enter")sendMessage();
+});
+
+function backInbox(){
+ $("room").classList.add("hidden");
+ $("inbox").classList.remove("hidden");
+ renderChats();
+}
+
+function logout(){
+ me=null;active=null;
+ $("app").classList.add("hidden");
+ $("login").classList.remove("hidden");
+ $("access").value="";
+ $("error").textContent="";
+}
+
+const saved=localStorage.getItem("hubi_saved_name");
+if(saved){
+ $("username").value=saved;
+ $("remember").checked=true;
+}
+</script>
+</body>
+</html>
